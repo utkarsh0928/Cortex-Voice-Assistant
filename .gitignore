@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables (API Keys - NEVER UPLOAD THESE)
+.env
+
+# Google OAuth Tokens (Sensitive user data)
+token.json
+credentials.json
+client_secret.json
+
+# User generated files
+notes.txt
+todo.txt
+weather_graph.png
+screenshot_*.png
+requirements.txt
+
+# IDE settings
+.vscode/
+.idea/
+
+# Temp files
+tempCodeRunnerFile.py
