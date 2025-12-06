@@ -14,10 +14,11 @@ class CortexGUI(ctk.CTk):
 
         self.shutdown_callback = shutdown_callback
         
-        # Window Setup (fixed 1080p)
+        # Window Setup (Resizable & Adaptable)
         self.title(f"CORTEX | {state.WAKE_WORD.upper()}")
-        self.geometry("1920x1080")
-        self.resizable(False, False)
+        self.geometry("500x700")  # Default starting size
+        self.minsize(400, 600)    # Minimum size to prevent breaking
+        self.resizable(True, True) # ENABLE RESIZING
         self.configure(fg_color="#050505")
 
         # Main layout configuration
@@ -32,20 +33,13 @@ class CortexGUI(ctk.CTk):
         self.top_frame.grid(row=0, column=0, sticky="nsew", padx=20, pady=10)
 
         self.top_frame.grid_columnconfigure(0, weight=1)
-        # Row 0: Eye (Fixed)
-        # Row 1: Status (Fixed)
-        # Row 2: Log Box (Expands to fill space) -> This makes it scrollable/large
-        self.top_frame.grid_rowconfigure(0, weight=0)
-        self.top_frame.grid_rowconfigure(1, weight=0)
-        self.top_frame.grid_rowconfigure(2, weight=1) 
+        self.top_frame.grid_rowconfigure(0, weight=0) # Eye
+        self.top_frame.grid_rowconfigure(1, weight=0) # Status
+        self.top_frame.grid_rowconfigure(2, weight=1) # Log (Expands)
 
-        # ---- EYE (adaptive size) ----
-        window_h = 1080
-        self.canvas_size = int(window_h * 0.35) 
-        if self.canvas_size > 450:
-            self.canvas_size = 450 
-
-        self.scale = self.canvas_size / 220
+        # ---- EYE (Initial Setup) ----
+        self.canvas_size = 220
+        self.scale = 1.0
 
         self.canvas = tk.Canvas(
             self.top_frame,
@@ -67,13 +61,12 @@ class CortexGUI(ctk.CTk):
         self.status_label = ctk.CTkLabel(
             self.top_frame,
             text="SYSTEM ONLINE",
-            font=("Consolas", 24, "bold"),
+            font=("Consolas", 20, "bold"),
             text_color=self.current_color
         )
-        self.status_label.grid(row=1, column=0, pady=(0, 20))
+        self.status_label.grid(row=1, column=0, pady=(0, 15))
 
         # ---- MESSAGE AREA ----
-        # Removed fixed height. sticky="nsew" + row weight 1 makes it fill space.
         self.log_box = ctk.CTkTextbox(
             self.top_frame,
             fg_color="#111111",
@@ -84,24 +77,22 @@ class CortexGUI(ctk.CTk):
             corner_radius=10,
             activate_scrollbars=True 
         )
-        self.log_box.grid(row=2, column=0, sticky="nsew", padx=40, pady=(0, 10))
+        self.log_box.grid(row=2, column=0, sticky="nsew", padx=10, pady=(0, 10))
         self.log_box.configure(state="disabled")
 
         # ======================
         # BOTTOM BUTTON BAR
         # ======================
         self.bottom_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.bottom_frame.grid(row=1, column=0, sticky="ew", padx=60, pady=(0, 60))
+        self.bottom_frame.grid(row=1, column=0, sticky="ew", padx=20, pady=(0, 20))
 
-        # Configure columns to space buttons evenly
         self.bottom_frame.grid_columnconfigure(0, weight=1)
         self.bottom_frame.grid_columnconfigure(1, weight=1)
         self.bottom_frame.grid_columnconfigure(2, weight=1)
 
-        # Common button settings for uniformity
-        btn_height = 65
-        btn_font = ("Arial", 16, "bold")
-        btn_radius = 20
+        btn_height = 55
+        btn_font = ("Arial", 14, "bold")
+        btn_radius = 15
 
         # Wake Button
         self.btn_wake = ctk.CTkButton(
@@ -114,7 +105,7 @@ class CortexGUI(ctk.CTk):
             height=btn_height,
             corner_radius=btn_radius
         )
-        self.btn_wake.grid(row=0, column=0, padx=15, sticky="ew")
+        self.btn_wake.grid(row=0, column=0, padx=5, sticky="ew")
 
         # Silence Button
         self.btn_silence = ctk.CTkButton(
@@ -128,12 +119,12 @@ class CortexGUI(ctk.CTk):
             height=btn_height,
             corner_radius=btn_radius
         )
-        self.btn_silence.grid(row=0, column=1, padx=15, sticky="ew")
+        self.btn_silence.grid(row=0, column=1, padx=5, sticky="ew")
 
         # Terminate Button
         self.btn_exit = ctk.CTkButton(
             self.bottom_frame,
-            text="TERMINATE",
+            text="EXIT",
             command=shutdown_callback,
             fg_color="transparent",
             border_color="#ff3333",
@@ -144,7 +135,7 @@ class CortexGUI(ctk.CTk):
             height=btn_height,
             corner_radius=btn_radius
         )
-        self.btn_exit.grid(row=0, column=2, padx=15, sticky="ew")
+        self.btn_exit.grid(row=0, column=2, padx=5, sticky="ew")
 
         # Start animation
         self.animate_eye()
@@ -154,6 +145,30 @@ class CortexGUI(ctk.CTk):
         state.log_area = self.log_box
         state.status_text_label = self.status_label
 
+        # BIND RESIZE EVENT
+        self.bind("<Configure>", self.on_resize)
+
+    # -----------------------
+    # Dynamic Resizing Logic
+    # -----------------------
+    def on_resize(self, event):
+        # Only handle the main window resize event (ignore child widgets)
+        if event.widget == self:
+            # Calculate new size based on window height (keep it proportional)
+            new_height = event.height
+            
+            # Target size: 30% of window height
+            target_size = int(new_height * 0.30)
+            
+            # Clamp the size (Min: 150px, Max: 400px)
+            if target_size < 150: target_size = 150
+            if target_size > 400: target_size = 400
+            
+            # Only update if the size difference is significant (prevents jitter)
+            if abs(self.canvas_size - target_size) > 5:
+                self.canvas_size = target_size
+                self.scale = self.canvas_size / 220
+                self.canvas.configure(width=self.canvas_size, height=self.canvas_size)
 
     # -----------------------
     # Manual Wake

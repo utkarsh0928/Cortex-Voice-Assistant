@@ -18,7 +18,7 @@ try:
     from google_auth_oauthlib.flow import InstalledAppFlow  # OAuth Flow
 except ImportError:
     print("WARNING: 'google-auth-oauthlib' not installed.")
-
+import ctypes
 import shared_state as state  # Import shared state
 from utils import log_message  # Import logger
 # REPLACE THE OLD IMPORT WITH THIS:
@@ -745,5 +745,89 @@ def close_active_application() -> bool:
     # Alt + F4 closes the active window on Windows
     pyautogui.hotkey('alt', 'f4')
     speak("Closing application.")
+    return True
+
+# --- ADD TO THE BOTTOM OF features.py ---
+
+# --- ADD/REPLACE THESE FUNCTIONS AT THE BOTTOM OF features.py ---
+
+def get_active_window_title():
+    """Helper to get the title of the currently focused window."""
+    if os.name == 'nt':
+        try:
+            hwnd = ctypes.windll.user32.GetForegroundWindow()
+            length = ctypes.windll.user32.GetWindowTextLengthW(hwnd)
+            buf = ctypes.create_unicode_buffer(length + 1)
+            ctypes.windll.user32.GetWindowTextW(hwnd, buf, length + 1)
+            return buf.value
+        except Exception:
+            return ""
+    return ""
+
+def close_specific_app(command: str) -> bool:
+    """
+    Smart Close:
+    1. Checks if the ACTIVE window title matches the request (Closes Tab).
+    2. Checks if a RUNNING PROCESS matches the request (Closes App).
+    """
+    triggers = ["close", "band karo", "terminate", "kill"]
+    target = ""
+    
+    # 1. Extract the target name (e.g. "Close YouTube" -> "youtube")
+    for trigger in triggers:
+        if trigger in command:
+            parts = command.split(trigger, 1)
+            if len(parts) > 1 and parts[1].strip():
+                target = parts[1].strip().lower()
+                break
+    
+    if not target:
+        speak("What should I close?")
+        return True
+
+    # --- STRATEGY A: Check Active Window Title (For Tabs) ---
+    # This lets you say "Close YouTube" while looking at a YouTube tab
+    active_title = get_active_window_title().lower()
+    
+    if target in active_title:
+        # If the user said "YouTube" and the window is "YouTube - Google Chrome"
+        speak(f"Closing {target} tab.")
+        pyautogui.hotkey('ctrl', 'w')
+        return True
+
+    # --- STRATEGY B: Check Process Names (For Apps) ---
+    # This lets you say "Close Chrome" to kill the whole browser
+    
+    # Map common spoken names to actual process names
+    name_map = {
+        "calculator": "calc",
+        "paint": "mspaint",
+        "word": "winword",
+        "excel": "excel",
+        "chrome": "chrome",
+        "google chrome": "chrome",
+        "notepad": "notepad",
+        "vlc": "vlc",
+        "spotify": "spotify",
+        "steam": "steam",
+        "whatsapp": "WhatsApp"
+    }
+    
+    search_process = name_map.get(target, target)
+    
+    killed_count = 0
+    try:
+        for proc in psutil.process_iter(['pid', 'name']):
+            if proc.info['name'] and search_process in proc.info['name'].lower():
+                proc.terminate()
+                killed_count += 1
+    except Exception as e:
+        log_message(f"Error killing process: {e}")
+
+    if killed_count > 0:
+        speak(f"Closed {target}.")
+    elif target not in active_title:
+        speak(f"I couldn't find {target} running.")
+        
     return True
 # Add more features as needed

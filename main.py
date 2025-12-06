@@ -155,7 +155,10 @@ COMMANDS = {
     ("close tab", "close this tab", "tab band karo", "tab close"): (feat.close_browser_tab, False),
 
     # Close Active Application
-    ("close app", "close application", "app band karo", "program band karo", "close this app"): (feat.close_active_application, False),
+    ("close app", "close application", "close this app"): (feat.close_active_application, False),
+
+    # Close Specific Application
+    ("close", "terminate", "band karo"): (feat.close_specific_app, True),
 
     # Stop/Exit
     ("stop speaking", "shut up", "chup raho", "ruko"): (stop_speaking_cmd, False),
