@@ -732,4 +732,18 @@ def launch_application(command: str) -> bool:
 
 def get_weather_skill(command: str) -> bool:
     return weather_skill.get_weather(command)  # Delegate to weather module
+
+def close_browser_tab() -> bool:
+    """Closes the currently active browser tab."""
+    # Ctrl + W is the standard shortcut for closing tabs in all major browsers
+    pyautogui.hotkey('ctrl', 'w')
+    speak("Closing tab.")
+    return True
+
+def close_active_application() -> bool:
+    """Closes the currently active application/window."""
+    # Alt + F4 closes the active window on Windows
+    pyautogui.hotkey('alt', 'f4')
+    speak("Closing application.")
+    return True
 # Add more features as needed

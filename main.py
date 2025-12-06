@@ -117,8 +117,8 @@ COMMANDS = {
     ("say", "repeat after me", "bolo"): (feat.repeat_after_me, True),
 
     # Web Opening (Specific sites)
-    ("open youtube", "youtube kholo"): (lambda c: feat.open_website("https://www.youtube.com", "YouTube"), False),
-    ("open google", "google kholo"): (lambda c: feat.open_website("https://www.google.com", "Google"), False),
+    ("open youtube", "youtube kholo"): (lambda:feat.open_website("https://www.youtube.com", "YouTube"), False),
+    ("open google", "google kholo"): (lambda:feat.open_website("https://www.google.com", "Google"), False),
     
     # Web Search (General)
     ("search for", "search", "khojo", "dhundo", "kya hai", "google"): (feat.open_and_search, True),
@@ -151,13 +151,19 @@ COMMANDS = {
     # Time/Date
     ("what's the time", "what is the date", "time kya hai", "kya samay hai", "aaj kya hai","samay batao","samay","time"): (feat.get_current_time_date, False),
     
+    # Close Browser Tab
+    ("close tab", "close this tab", "tab band karo", "tab close"): (feat.close_browser_tab, False),
+
+    # Close Active Application
+    ("close app", "close application", "app band karo", "program band karo", "close this app"): (feat.close_active_application, False),
+
     # Stop/Exit
     ("stop speaking", "shut up", "chup raho", "ruko"): (stop_speaking_cmd, False),
     ("exit", "shut down", "band karo", "bye","shutdown"): (exit_assistant, False),
 
     # Greetings
     ("hello", "hi", "hey", "namaste", "namaskar"): (greet_assistant, False),
-    ("good morning", "good afternoon", "good evening", "subah", "dopahar", "shaam"): (feat.greet_assistant_2, False),
+    ("good morning", "good afternoon", "good evening", "subah", "dopahar", "shaam","raat","good night"): (feat.greet_assistant_2, False),
 
     # Motivation
     ("motivate me", "give me motivation", "prerna do"): (feat.tell_motivational_quote, False),
