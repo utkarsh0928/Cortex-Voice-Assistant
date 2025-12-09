@@ -747,9 +747,6 @@ def close_active_application() -> bool:
     speak("Closing application.")
     return True
 
-# --- ADD TO THE BOTTOM OF features.py ---
-
-# --- ADD/REPLACE THESE FUNCTIONS AT THE BOTTOM OF features.py ---
 
 def get_active_window_title():
     """Helper to get the title of the currently focused window."""
